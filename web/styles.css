@@ -4,6 +4,7 @@
   --muted: #aaa3bd;
   --gold: #e7c47a;
   --gold-2: #bd8f45;
+  --card-back-art: url("./cards/back.jpg");
   --violet: #8e77d4;
   --plum: #3b234e;
   --night: #100d24;
@@ -164,18 +165,18 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .tarot-card.picked { opacity: .27; cursor: default; }
 .card-back {
   position: absolute;
-  inset: 0;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  aspect-ratio: 825 / 1425;
   display: grid;
   place-items: center;
   pointer-events: none;
   border: 1px solid #c7a158;
   border-radius: 4px;
-  background: linear-gradient(150deg, #4b3668, #231934 78%);
+  background: #4b3668 var(--card-back-art) center / cover no-repeat;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
   transition: scale .18s ease, filter .18s ease;
 }
-.card-back::before { content: ""; position: absolute; inset: 2px; border: 1px solid rgba(231, 196, 122, .27); border-radius: 2px; }
-.card-back::after { content: "✦"; color: var(--gold); font-size: clamp(.45rem, 1.3vw, .9rem); }
 .deck-number { display: none; }
 .tarot-card:hover:not(:disabled) .card-back, .tarot-card:focus-visible .card-back {
   scale: 1.24;
@@ -208,8 +209,7 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .chosen-slots { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; min-height: 192px; margin: 28px 0 24px; }
 .chosen-slot { width: 98px; text-align: center; }
 .chosen-slot .slot-card { height: 145px; border: 1px dashed rgba(231,196,122,.35); border-radius: 10px; display: grid; place-items: center; color: #736c82; background: rgba(255,255,255,.025); }
-.chosen-slot.filled .slot-card { position: relative; overflow: hidden; border-style: solid; border-color: var(--gold-2); background: linear-gradient(145deg, #493463, #211833); animation: deal .35s ease both; }
-.chosen-slot.filled .slot-card::before { content: "✦"; display: grid; place-items: center; position: absolute; inset: 6px; border: 1px solid rgba(231,196,122,.48); border-radius: 7px; color: var(--gold); font-size: 1.25rem; }
+.chosen-slot.filled .slot-card { border-style: solid; border-color: var(--gold-2); background: #332146 var(--card-back-art) center / cover no-repeat; animation: deal .35s ease both; }
 @keyframes deal { from { opacity: 0; transform: translateY(-20px) rotate(4deg); } }
 .chosen-slot small { display: block; margin-top: 7px; color: var(--muted); font-size: .67rem; line-height: 1.25; }
 .chosen-slot small b { display: block; color: #ddd6e5; font-size: .71rem; }
@@ -229,14 +229,27 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .result-heading small, .closing-card small { color: var(--gold); font-size: .63rem; letter-spacing: .19em; }
 .result-heading h3 { margin: -2px 0 0; font-family: Georgia, "Noto Serif KR", serif; font-size: 1.55rem; font-weight: 400; }
 .card-readings { display: grid; gap: 24px; }
-.reading-item { display: grid; grid-template-columns: 155px 1fr; gap: 32px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+.reading-item { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 32px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
 .reading-item:first-child { padding-top: 0; border-top: 0; }
-.revealed-card { position: relative; width: 138px; height: 232px; padding: 12px; text-align: center; border: 1px solid var(--gold-2); border-radius: 11px; background: linear-gradient(160deg, #f0dfbd, #c9a969); color: #261b36; box-shadow: 0 15px 35px rgba(0,0,0,.3); }
-.revealed-card.reversed { transform: rotate(180deg); }
-.revealed-card::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(52,34,68,.35); border-radius: 7px; }
-.card-roman { position: relative; font-family: Georgia, serif; font-size: .68rem; }
-.card-symbol { position: relative; display: grid; place-items: center; height: 145px; font-size: 3.3rem; text-shadow: 0 3px 0 rgba(255,255,255,.2); }
-.card-name { position: relative; display: block; font-family: Georgia, "Noto Serif KR", serif; font-size: .8rem; line-height: 1.2; }
+.revealed-card {
+  display: grid;
+  align-self: start;
+  place-items: center;
+  width: min(100%, 164px);
+  aspect-ratio: 7 / 12;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gold-2);
+  border-radius: 9px;
+  background: #e8d9b4;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .30);
+  cursor: zoom-in;
+  transition: border-color .18s ease;
+}
+.revealed-card:hover { border-color: var(--gold); }
+.revealed-card .card-artwork { width: 100%; height: 100%; object-fit: contain; }
+.card-artwork { display: block; }
+.card-artwork.reversed { transform: rotate(180deg); }
 .reading-copy { padding: 8px 0; }
 .reading-copy .position { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-size: .73rem; font-weight: 800; letter-spacing: .08em; }
 .reading-copy h4 { margin: 6px 0 12px; font-family: Georgia, "Noto Serif KR", serif; font-size: 1.42rem; font-weight: 400; }
@@ -260,6 +273,8 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .closing-note > span { color: var(--gold); font-size: 1.4rem; }
 .closing-note p { margin: 0; color: #938c9f; font-size: .79rem; }
 .closing-note strong { display: block; color: #cbc4d2; }
+.closing-note .artwork-credit { margin-top: 8px; }
+.artwork-credit a { color: var(--gold); text-underline-offset: 3px; }
 .result-actions { display: flex; justify-content: center; gap: 12px; padding: 28px 0 20px; }
 
 dialog { width: min(520px, calc(100% - 36px)); padding: 40px; color: var(--ink); border: 1px solid var(--line); border-radius: 22px; background: #211936; box-shadow: 0 30px 90px #000; }
@@ -267,6 +282,18 @@ dialog::backdrop { background: rgba(5,3,13,.76); backdrop-filter: blur(8px); }
 dialog p { color: var(--muted); }
 dialog .primary-button { width: 100%; margin-top: 14px; }
 .dialog-close { position: absolute; right: 16px; top: 12px; border: 0; background: transparent; color: var(--muted); font-size: 1.6rem; cursor: pointer; }
+.artwork-dialog { width: min(480px, calc(100% - 28px)); padding: clamp(16px, 4vw, 28px); text-align: center; }
+.artwork-dialog h2 { padding-inline: 34px; margin: 4px 0 16px; font-size: clamp(1.15rem, 4.3vw, 1.6rem); }
+.artwork-dialog .dialog-close { display: grid; place-items: center; width: 40px; height: 40px; right: 10px; top: 8px; }
+.enlarged-artwork { display: grid; place-items: center; }
+.enlarged-artwork .card-artwork {
+  max-width: 100%;
+  max-height: calc(100svh - 8rem);
+  width: auto;
+  height: auto;
+  border: 1px solid var(--gold-2);
+  border-radius: 8px;
+}
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 30px); padding: 11px 18px; color: #171127; background: var(--gold); border-radius: 99px; font-size: .8rem; font-weight: 800; opacity: 0; pointer-events: none; transition: .25s; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 footer { width: min(1180px, calc(100% - 40px)); margin: 90px auto 0; padding: 30px 0 40px; display: flex; justify-content: space-between; border-top: 1px solid var(--line-soft); color: #686175; font-size: .74rem; }

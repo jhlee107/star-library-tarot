@@ -141,8 +141,31 @@ function reshuffle() {
   state.deck = randomShuffle(state.deck); renderDeck(true); showToast("새로운 순서로 카드를 섞었어요");
 }
 
-function cardVisual(card, index) {
-  return `<div class="revealed-card ${card.isReversed ? "reversed" : ""}" aria-label="${card.name} ${card.isReversed ? "역방향" : "정방향"}"><span class="card-roman">${card.arcana === "major" ? String(card.number).padStart(2,"0") : String(index + 1).padStart(2,"0")}</span><span class="card-symbol">${card.symbol}</span><strong class="card-name">${card.name}</strong></div>`;
+function cardArtwork(card) {
+  const image = document.createElement("img");
+  image.src = `./cards/${card.id}.webp`;
+  image.alt = `라이더–웨이트–스미스 ${card.name} ${cardOrientation(card)}`;
+  image.className = "card-artwork";
+  image.classList.toggle("reversed", card.isReversed);
+  image.decoding = "async";
+  return image;
+}
+
+function cardVisual(card) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "revealed-card";
+  button.setAttribute("aria-label", `${card.name} ${cardOrientation(card)} 그림 확대`);
+  button.setAttribute("aria-haspopup", "dialog");
+  const image = cardArtwork(card);
+  image.loading = "lazy";
+  button.append(image);
+  button.addEventListener("click", () => {
+    $("#artworkTitle").textContent = `${card.name} · ${cardOrientation(card)}`;
+    $("#enlargedArtwork").replaceChildren(cardArtwork(card));
+    $("#artworkDialog").showModal();
+  });
+  return button;
 }
 
 const SYNTHESIS_FIELDS = [
@@ -183,7 +206,7 @@ function renderReading(reading) {
     const interpretation = reading.cards[index];
     const article = document.createElement("article");
     article.className = "reading-item";
-    article.innerHTML = cardVisual(card, index);
+    article.append(cardVisual(card));
 
     const copy = document.createElement("div");
     copy.className = "reading-copy";
@@ -270,4 +293,5 @@ els.question.addEventListener("input", () => { els.charCount.textContent = els.q
 $("#goDraw").addEventListener("click", beginDraw); $("#reshuffle").addEventListener("click", reshuffle); $("#startReading").addEventListener("click", startReading);
 $("#backToQuestion").addEventListener("click", () => showStep(1)); $("#resetTop").addEventListener("click", resetAll); $("#newReading").addEventListener("click", resetAll); $("#copyReading").addEventListener("click", copyReading);
 $("#spreadHelp").addEventListener("click", () => $("#helpDialog").showModal()); $("#closeHelp").addEventListener("click", () => $("#helpDialog").close()); $("#confirmHelp").addEventListener("click", () => $("#helpDialog").close());
+$("#closeArtwork").addEventListener("click", () => $("#artworkDialog").close());
 renderTopics(); renderSpreads();
