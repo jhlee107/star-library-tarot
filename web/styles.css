@@ -19,17 +19,7 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; min-height: 100vh; overflow-x: hidden; color: var(--ink); background: var(--night); font-size: 16px; line-height: 1.65; }
 button, textarea { font: inherit; }
-.provider-note { margin: 12px auto 0; text-align: center; color: var(--muted); font-size: .875rem; }
-.reading-error { text-align: center; }
-.reading-error p { color: var(--muted); }
 .reading-copy p strong, #timingSignal strong { color: var(--ink); font: inherit; font-weight: 700; }
-#geminiKeyForm { margin-top: 22px; }
-#geminiKeyForm label { display: block; margin-bottom: 8px; }
-#geminiKey { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; }
-#geminiKey:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-#geminiKeyError { margin-top: 8px; color: #f0a8a8; }
-.key-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.key-actions .primary-button { width: auto; margin-top: 0; }
 button { color: inherit; }
 button:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .sky { position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 50% -10%, rgba(93, 63, 141, .46), transparent 39%), radial-gradient(circle at 8% 48%, rgba(67, 33, 93, .3), transparent 30%), linear-gradient(180deg, #15112e 0%, #0c0a1c 68%, #0a0817 100%); }
@@ -120,23 +110,101 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .selection-status em { color: #cfc8da; font-style: normal; font-size: .8rem; }
 .mini-progress { overflow: hidden; height: 4px; background: rgba(255,255,255,.1); border-radius: 9px; }
 .mini-progress span { display: block; height: 100%; width: 0; background: var(--gold); transition: .35s; }
-.deck-frame { position: relative; width: calc(100% + clamp(56px, 10vw, 128px)); margin-left: calc(clamp(28px, 5vw, 64px) * -1); padding: 25px 0 12px; overflow: hidden; border-top: 1px solid rgba(255,255,255,.07); border-bottom: 1px solid rgba(255,255,255,.07); background: rgba(7,5,20,.25); }
-.deck-row { display: flex; gap: 11px; overflow-x: auto; padding: 12px max(7vw, 40px) 27px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--gold-2) transparent; }
-.deck-row::-webkit-scrollbar { height: 5px; }
-.deck-row::-webkit-scrollbar-thumb { background: var(--gold-2); border-radius: 99px; }
-.deck-fade { position: absolute; z-index: 4; top: 0; bottom: 25px; width: 55px; pointer-events: none; }
-.deck-fade.left { left: 0; background: linear-gradient(90deg, #17112d, transparent); }
-.deck-fade.right { right: 0; background: linear-gradient(-90deg, #17112d, transparent); }
-.tarot-card { position: relative; flex: 0 0 83px; width: 83px; height: 142px; border: 0; border-radius: 9px; padding: 0; background: transparent; scroll-snap-align: center; cursor: pointer; perspective: 800px; transition: transform .25s, opacity .25s; }
-.tarot-card:hover:not(:disabled) { transform: translateY(-9px); }
-.tarot-card:disabled { cursor: default; opacity: .18; filter: grayscale(.6); }
-.card-back { position: absolute; inset: 0; border: 1px solid #d5ac61; border-radius: 9px; overflow: hidden; background: linear-gradient(145deg, #473360, #201733 72%); box-shadow: 0 11px 28px rgba(0,0,0,.36); }
-.card-back::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(231,196,122,.62); border-radius: 6px; background: radial-gradient(circle at center, transparent 13px, rgba(231,196,122,.18) 14px, transparent 15px), repeating-conic-gradient(from 45deg, rgba(231,196,122,.07) 0 12deg, transparent 12deg 24deg); }
-.card-back::after { content: "✦"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold); font-size: 1.25rem; text-shadow: 0 0 16px rgba(231,196,122,.5); }
-.tarot-card .deck-number { position: absolute; z-index: 2; right: 6px; bottom: 5px; color: rgba(255,255,255,.45); font-size: .55rem; }
-.tarot-card.shuffling { animation: shuffle .62s ease-in-out both; animation-delay: calc(var(--i) * -4ms); }
-@keyframes shuffle { 0%,100% { transform: none; } 35% { transform: translateY(-22px) rotate(calc((var(--i) - 5) * .3deg)); } 65% { transform: translateX(calc((var(--i) % 3 - 1) * 20px)) rotate(-4deg); } }
-.swipe-hint { margin: 0 0 3px; text-align: center; color: #777083; font-size: .73rem; }
+.deck-frame {
+  width: min(100%, 42rem, max(18rem, calc(100svh - 5.5rem)));
+  margin: 0 auto;
+}
+.deck-wheel {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b234b 0%, #211936 33%, #17112b 57%, transparent 71%);
+}
+.deck-wheel::before, .deck-wheel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgba(231, 196, 122, .15);
+  border-radius: 50%;
+}
+.deck-wheel::before { inset: 5%; }
+.deck-wheel::after { inset: 16%; }
+.wheel-center {
+  position: absolute;
+  inset: 32%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .3rem;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+.wheel-center strong { color: var(--ink); font-size: clamp(.9rem, 2.1vw, 1.4rem); }
+.wheel-center span:last-child { font-size: clamp(.72rem, 1.7vw, .9rem); }
+.wheel-star { color: var(--gold); font-size: clamp(1.15rem, 4vw, 2rem); }
+#wheelCards { position: absolute; inset: 0; }
+.tarot-card {
+  --rotation: var(--wide-rotation);
+  position: absolute;
+  left: var(--wide-x);
+  top: var(--wide-y);
+  width: 3.15%;
+  height: 7.3%;
+  transform: translate(-50%, -50%) rotate(var(--rotation));
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tarot-card:hover, .tarot-card:focus-visible { z-index: 3; }
+.tarot-card.picked { opacity: .27; cursor: default; }
+.card-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border: 1px solid #c7a158;
+  border-radius: 4px;
+  background: linear-gradient(150deg, #4b3668, #231934 78%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
+  transition: scale .18s ease, filter .18s ease;
+}
+.card-back::before { content: ""; position: absolute; inset: 2px; border: 1px solid rgba(231, 196, 122, .27); border-radius: 2px; }
+.card-back::after { content: "✦"; color: var(--gold); font-size: clamp(.45rem, 1.3vw, .9rem); }
+.deck-number { display: none; }
+.tarot-card:hover:not(:disabled) .card-back, .tarot-card:focus-visible .card-back {
+  scale: 1.24;
+  filter: brightness(1.25);
+  border-color: #ffe1a0;
+}
+.tarot-card:hover:not(:disabled) .deck-number, .tarot-card:focus-visible .deck-number {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  transform: rotate(calc(0deg - var(--rotation)));
+  color: #211936;
+  background: #ffe1a0;
+  padding: 0 .2rem;
+  border-radius: .2rem;
+  font-size: .65rem;
+  font-weight: 800;
+}
+@media (max-width: 680px) {
+  .tarot-card {
+    --rotation: var(--narrow-rotation);
+    left: var(--narrow-x);
+    top: var(--narrow-y);
+    width: 5%;
+    height: 9.7%;
+  }
+  .deck-wheel::after { inset: 28%; }
+  .wheel-center { inset: 29%; }
+}
 .chosen-slots { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; min-height: 192px; margin: 28px 0 24px; }
 .chosen-slot { width: 98px; text-align: center; }
 .chosen-slot .slot-card { height: 145px; border: 1px dashed rgba(231,196,122,.35); border-radius: 10px; display: grid; place-items: center; color: #736c82; background: rgba(255,255,255,.025); }
@@ -148,18 +216,6 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .back-button { display: block; margin: 18px auto 0; }
 
 .reading-shell.active { display: block; }
-.reading-loading { min-height: 590px; padding: 120px 20px; text-align: center; background: radial-gradient(circle at center, rgba(90,66,135,.18), transparent 45%); }
-.reading-loading h2 { font-family: Georgia, "Noto Serif KR", serif; margin: 14px 0 8px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 400; }
-.reading-loading p { color: var(--muted); }
-.oracle-orbit { position: relative; display: grid; place-items: center; width: 105px; height: 105px; margin: 0 auto 28px; border: 1px solid rgba(231,196,122,.22); border-radius: 50%; animation: orbit 7s linear infinite; }
-.oracle-orbit::before { content: ""; position: absolute; inset: 13px; border: 1px solid rgba(231,196,122,.18); border-radius: 50%; }
-.oracle-orbit span { color: var(--gold); font-size: 1.7rem; filter: drop-shadow(0 0 11px var(--gold)); }
-.oracle-orbit i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-.oracle-orbit i:nth-of-type(1) { top: 3px; left: 48px; } .oracle-orbit i:nth-of-type(2) { right: 9px; bottom: 20px; } .oracle-orbit i:nth-of-type(3) { left: 3px; bottom: 37px; }
-@keyframes orbit { to { transform: rotate(360deg); } }
-.loading-bar { width: min(330px, 80%); height: 2px; margin: 32px auto; overflow: hidden; background: rgba(255,255,255,.1); }
-.loading-bar span { display: block; width: 45%; height: 100%; background: var(--gold); animation: loading 1.1s ease-in-out infinite alternate; }
-@keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
 
 .reading-results { animation: rise .7s ease both; }
 .result-hero { max-width: 850px; margin: 0 auto; padding: 80px 20px 68px; text-align: center; }
@@ -186,13 +242,10 @@ main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 .reading-copy h4 { margin: 6px 0 12px; font-family: Georgia, "Noto Serif KR", serif; font-size: 1.42rem; font-weight: 400; }
 .reading-copy h4 span { color: var(--muted); font-family: inherit; font-size: .78rem; }
 .reading-copy p { margin: 0 0 10px; color: #c7c0d0; font-size: .94rem; }
-.reading-copy .keyword-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
-.keyword-row span { padding: 4px 10px; color: #d9cda9; border: 1px solid rgba(231,196,122,.2); border-radius: 99px; background: rgba(231,196,122,.06); font-size: .68rem; }
 .synthesis-card { background: radial-gradient(circle at 90% 10%, rgba(103,70,137,.2), transparent 30%), linear-gradient(145deg, rgba(37,27,62,.92), rgba(22,17,42,.94)); }
 #synthesis { color: #cdc6d4; }
 #synthesis p { margin: 0 0 17px; }
 #synthesis strong { color: var(--ink); }
-.synthesis-pull { margin: 26px 0 0 !important; padding: 20px 22px; color: #ead9b3 !important; border-left: 2px solid var(--gold); background: rgba(231,196,122,.06); font-family: Georgia, "Noto Serif KR", serif; font-size: 1.1rem; }
 .closing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .closing-card { position: relative; min-height: 330px; padding: clamp(28px, 5vw, 52px); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: linear-gradient(145deg, rgba(38,28,65,.94), rgba(20,16,39,.95)); }
 .closing-card::after { content: ""; position: absolute; width: 220px; height: 220px; right: -90px; bottom: -100px; border: 1px solid rgba(231,196,122,.1); border-radius: 50%; box-shadow: 0 0 0 32px rgba(231,196,122,.025), 0 0 0 64px rgba(231,196,122,.015); }
@@ -245,14 +298,12 @@ footer span { color: #9f96ac; }
   .spread-preview-visual { flex-basis: 85px; }
   .draw-header { display: block; }
   .draw-header .ghost-button { margin-top: 18px; min-height: 41px; }
-  .deck-frame { width: calc(100% + 34px); margin-left: -17px; }
   .chosen-slots { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
   .chosen-slot { flex: 0 0 82px; }
   .chosen-slot .slot-card { height: 122px; }
   .reading-item { grid-template-columns: 1fr; }
   .revealed-card { margin: 0 auto; }
   .reading-copy { text-align: center; }
-  .keyword-row { justify-content: center; }
   .result-section { padding: 27px 18px; border-radius: 20px; }
   .result-hero { padding-top: 55px; }
   .result-meta { flex-wrap: wrap; }

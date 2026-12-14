@@ -1,3 +1,4 @@
 {
-  "project_id": "appgprj_6b1d4e02641881918103ea6f6c08aef2"
+  "project_id": "appgprj_6b1d4e02641881918103ea6f6c08aef2",
+  "static": { "directory": "dist/client" }
 }
